@@ -294,7 +294,7 @@
       windUnit: "mph",
       forecastDays: 3,
       startAtTomorrow: false,
-      rssTitle: "Ars Technica"
+      rssTitle: "Headlines"
     };
 
     function getWeatherInfo(code) {
@@ -404,7 +404,7 @@
 
         const metaDiv = document.createElement("div");
         metaDiv.className = "rss-meta";
-        metaDiv.textContent = meta;
+        metaDiv.textContent = (item.source ? item.source + " · " : "") + meta;
 
         li.appendChild(titleDiv);
         li.appendChild(metaDiv);
