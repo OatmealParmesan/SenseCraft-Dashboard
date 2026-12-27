@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=800, initial-scale=1.0" />
   <title>TRMNL 7.5" Weather & RSS</title>
+  <script src="data.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -19,7 +20,6 @@
       -webkit-font-smoothing: none;
     }
 
-    /* Exact TRMNL 7.5" OG resolution */
     .screen {
       width: 800px;
       height: 480px;
@@ -30,7 +30,6 @@
       overflow: hidden;
     }
 
-    /* TOP BAR */
     .topbar {
       height: 40px;
       flex-shrink: 0;
@@ -64,7 +63,6 @@
       font-weight: 600;
     }
 
-    /* MAIN 2-COLUMN SPLIT (Weather Left, News Right) */
     .main {
       flex: 1;
       min-height: 0;
@@ -73,7 +71,6 @@
       overflow: hidden;
     }
 
-    /* LEFT COLUMN: WEATHER ONLY */
     .weather-col {
       border-right: 2px solid #000;
       display: flex;
@@ -81,7 +78,6 @@
       min-height: 0;
     }
 
-    /* Upper hero section: vertically centered */
     .weather-hero {
       flex: 1;
       padding: 16px 20px;
@@ -109,7 +105,6 @@
       margin-top: 8px;
     }
 
-    /* Middle stats section: full-width divider & even padding */
     .weather-stats {
       border-top: 2px solid #000;
       padding: 14px 20px;
@@ -129,7 +124,6 @@
       margin-bottom: 2px;
     }
 
-    /* BOTTOM OF LEFT COLUMN: 3-DAY FORECAST */
     .forecast {
       height: 154px;
       flex-shrink: 0;
@@ -181,7 +175,6 @@
       font-weight: 700;
     }
 
-    /* RIGHT COLUMN: NEWS ONLY (FULL HEIGHT) */
     .rss-panel {
       padding: 14px 18px;
       display: flex;
@@ -244,26 +237,23 @@
 </head>
 <body>
   <div class="screen">
-    <!-- TOP BAR -->
     <header class="topbar">
       <div class="topbar-left">
         <span id="location-name">Pearl River, NY</span>
         <span id="date-text">---</span>
         <span class="day-pill" id="day-pill">---</span>
       </div>
-      <div class="updated" id="updated-time">Updating...</div>
+      <div class="updated" id="updated-time">---</div>
     </header>
 
-    <!-- MAIN 2-COLUMN LAYOUT -->
     <main class="main">
-      <!-- LEFT: CURRENT WEATHER + STATS + 3-DAY FORECAST -->
       <section class="weather-col">
         <div class="weather-hero">
           <div class="temp-row">
             <div class="temp-big" id="current-temp">--°</div>
             <div id="current-icon"></div>
           </div>
-          <div class="condition-text" id="current-cond">Loading...</div>
+          <div class="condition-text" id="current-cond">---</div>
         </div>
 
         <div class="weather-stats">
@@ -288,36 +278,23 @@
         <div class="forecast" id="forecast-grid"></div>
       </section>
 
-      <!-- RIGHT: FULL-HEIGHT RSS FEED -->
       <section class="rss-panel">
         <div class="rss-header">
           <span class="rss-badge" id="rss-source">Ars Technica</span>
         </div>
-        <ul class="rss-list" id="rss-list">
-          <li class="rss-item">
-            <div class="rss-title">Loading RSS feed...</div>
-          </li>
-        </ul>
+        <ul class="rss-list" id="rss-list"></ul>
       </section>
     </main>
   </div>
 
   <script>
-    // ==========================================
-    // CONFIGURATION — Edit these to customize!
-    // ==========================================
     const CONFIG = {
       locationName: "Pearl River, NY",
-      latitude: 41.0587,
-      longitude: -74.0218,
       timezone: "America/New_York",
-      tempUnit: "fahrenheit", // "fahrenheit" or "celsius"
-      windUnit: "mph",        // "mph" or "kmh"
-      forecastDays: 3,        // Number of forecast days in the bottom-left strip
-      startAtTomorrow: false, // Set to true if you want Mon/Tue/Wed instead of Today/Mon/Tue
-
-      rssTitle: "Ars Technica",
-      rssUrl: "https://feeds.arstechnica.com/arstechnica/index"
+      windUnit: "mph",
+      forecastDays: 3,
+      startAtTomorrow: false,
+      rssTitle: "Ars Technica"
     };
 
     function getWeatherInfo(code) {
@@ -339,125 +316,112 @@
       return { label: "Cloudy", icon: icons.cloud };
     }
 
-    function formatShortTime(isoStr) {
-      const d = new Date(isoStr);
-      return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(" ", "");
+    // Format "YYYY-MM-DDTHH:MM" from Open-Meteo (already in local timezone)
+    function formatLocalIsoTime(isoStr) {
+      const timePart = isoStr.split("T")[1];
+      let [h, m] = timePart.split(":").map(Number);
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2, "0")}${ampm}`;
     }
 
-    function setHeaderDate() {
-      const now = new Date();
+    function render() {
+      const tz = CONFIG.timezone;
+      const data = window.DASHBOARD_DATA;
+      const now = data ? new Date(data.updatedAt) : new Date();
+
       document.getElementById("location-name").textContent = CONFIG.locationName;
-      document.getElementById("date-text").textContent = now.toLocaleDateString([], { month: "short", day: "numeric" });
-      document.getElementById("day-pill").textContent = now.toLocaleDateString([], { weekday: "long" });
+      document.getElementById("date-text").textContent =
+        now.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: tz });
+      document.getElementById("day-pill").textContent =
+        now.toLocaleDateString("en-US", { weekday: "long", timeZone: tz });
       document.getElementById("updated-time").textContent =
-        "Updated " + now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        "Updated " + now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz });
       document.getElementById("rss-source").textContent = CONFIG.rssTitle;
-    }
 
-    async function loadWeather() {
-      const daysToFetch = CONFIG.forecastDays + (CONFIG.startAtTomorrow ? 1 : 0);
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}` +
-        `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m` +
-        `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset` +
-        `&temperature_unit=${CONFIG.tempUnit}&wind_speed_unit=${CONFIG.windUnit}&timezone=${encodeURIComponent(CONFIG.timezone)}&forecast_days=${daysToFetch}`;
-
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-
-        const cur = data.current;
-        const daily = data.daily;
-        const curInfo = getWeatherInfo(cur.weather_code);
-
-        document.getElementById("current-temp").textContent = `${Math.round(cur.temperature_2m)}°`;
-        document.getElementById("current-icon").innerHTML = curInfo.icon.replace(/44/g, "68");
-        document.getElementById("current-cond").textContent = curInfo.label;
-        document.getElementById("today-hl").textContent = `${Math.round(daily.temperature_2m_max[0])}° / ${Math.round(daily.temperature_2m_min[0])}°`;
-        document.getElementById("feels-like").textContent = `${Math.round(cur.apparent_temperature)}°`;
-        document.getElementById("wind-speed").textContent = `${Math.round(cur.wind_speed_10m)} ${CONFIG.windUnit}`;
-        document.getElementById("sun-times").textContent =
-          `${formatShortTime(daily.sunrise[0])} / ${formatShortTime(daily.sunset[0])}`;
-
-        const grid = document.getElementById("forecast-grid");
-        grid.innerHTML = "";
-
-        const startIdx = CONFIG.startAtTomorrow ? 1 : 0;
-        for (let i = startIdx; i < startIdx + CONFIG.forecastDays; i++) {
-          const [y, m, d] = daily.time[i].split("-").map(Number);
-          const dateObj = new Date(y, m - 1, d);
-          const dayName = i === 0 ? "Today" : dateObj.toLocaleDateString([], { weekday: "short" });
-          const info = getWeatherInfo(daily.weather_code[i]);
-          const precip = daily.precipitation_probability_max[i] ?? 0;
-
-          const col = document.createElement("div");
-          col.className = "day-col" + (i === 0 ? " today" : "");
-          col.innerHTML = `
-            <div class="day-name">${dayName}</div>
-            <div>${info.icon.replace(/44/g, "36")}</div>
-            <div class="day-temps">
-              ${Math.round(daily.temperature_2m_max[i])}°<span class="day-low">${Math.round(daily.temperature_2m_min[i])}°</span>
-            </div>
-            <div class="day-precip">${precip > 0 ? precip + "% precip" : "—"}</div>
-          `;
-          grid.appendChild(col);
-        }
-      } catch (err) {
-        document.getElementById("current-cond").textContent = "Weather error";
+      if (!data) {
+        document.getElementById("current-cond").textContent = "Run Action";
+        return;
       }
-    }
 
-    async function loadRSS() {
-      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(CONFIG.rssUrl)}`;
+      // Render Weather
+      const cur = data.weather.current;
+      const daily = data.weather.daily;
+      const curInfo = getWeatherInfo(cur.weather_code);
+
+      document.getElementById("current-temp").textContent = `${Math.round(cur.temperature_2m)}°`;
+      document.getElementById("current-icon").innerHTML = curInfo.icon.replace(/44/g, "68");
+      document.getElementById("current-cond").textContent = curInfo.label;
+      document.getElementById("today-hl").textContent = `${Math.round(daily.temperature_2m_max[0])}° / ${Math.round(daily.temperature_2m_min[0])}°`;
+      document.getElementById("feels-like").textContent = `${Math.round(cur.apparent_temperature)}°`;
+      document.getElementById("wind-speed").textContent = `${Math.round(cur.wind_speed_10m)} ${CONFIG.windUnit}`;
+      document.getElementById("sun-times").textContent =
+        `${formatLocalIsoTime(daily.sunrise[0])} / ${formatLocalIsoTime(daily.sunset[0])}`;
+
+      const grid = document.getElementById("forecast-grid");
+      grid.innerHTML = "";
+
+      const startIdx = CONFIG.startAtTomorrow ? 1 : 0;
+      for (let i = startIdx; i < startIdx + CONFIG.forecastDays; i++) {
+        const [y, m, d] = daily.time[i].split("-").map(Number);
+        const dateObj = new Date(Date.UTC(y, m - 1, d, 12));
+        const dayName = i === 0 ? "Today" : dateObj.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+        const info = getWeatherInfo(daily.weather_code[i]);
+        const precip = daily.precipitation_probability_max[i] ?? 0;
+
+        const col = document.createElement("div");
+        col.className = "day-col" + (i === 0 ? " today" : "");
+        col.innerHTML = `
+          <div class="day-name">${dayName}</div>
+          <div>${info.icon.replace(/44/g, "36")}</div>
+          <div class="day-temps">
+            ${Math.round(daily.temperature_2m_max[i])}°<span class="day-low">${Math.round(daily.temperature_2m_min[i])}°</span>
+          </div>
+          <div class="day-precip">${precip > 0 ? precip + "% precip" : "—"}</div>
+        `;
+        grid.appendChild(col);
+      }
+
+      // Render RSS
       const list = document.getElementById("rss-list");
+      list.innerHTML = "";
+      list.style.justifyContent = "flex-start";
 
-      try {
-        const res = await fetch(apiUrl);
-        const data = await res.json();
-        if (data.status !== "ok") throw new Error("Feed error");
+      for (const item of data.rss) {
+        const pub = new Date(item.pubDate);
+        const meta = isNaN(pub)
+          ? item.pubDate
+          : pub.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: tz }) +
+            " · " +
+            pub.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz });
 
-        list.innerHTML = "";
-        list.style.justifyContent = "flex-start";
+        const li = document.createElement("li");
+        li.className = "rss-item";
 
-        for (const item of data.items) {
-          const pub = new Date(item.pubDate.replace(" ", "T"));
-          const meta = isNaN(pub)
-            ? item.pubDate
-            : pub.toLocaleDateString([], { month: "short", day: "numeric" }) +
-              " · " +
-              pub.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "rss-title";
+        titleDiv.textContent = item.title;
 
-          const li = document.createElement("li");
-          li.className = "rss-item";
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "rss-meta";
+        metaDiv.textContent = meta;
 
-          const titleDiv = document.createElement("div");
-          titleDiv.className = "rss-title";
-          titleDiv.textContent = item.title;
+        li.appendChild(titleDiv);
+        li.appendChild(metaDiv);
+        list.appendChild(li);
 
-          const metaDiv = document.createElement("div");
-          metaDiv.className = "rss-meta";
-          metaDiv.textContent = meta;
-
-          li.appendChild(titleDiv);
-          li.appendChild(metaDiv);
-          list.appendChild(li);
-
-          if (list.scrollHeight > list.clientHeight) {
-            list.removeChild(li);
-            break;
-          }
+        if (list.scrollHeight > list.clientHeight) {
+          list.removeChild(li);
+          break;
         }
+      }
 
-        if (list.children.length > 1) {
-          list.style.justifyContent = "space-between";
-        }
-      } catch (err) {
-        list.innerHTML = `<li class="rss-item"><div class="rss-title">Could not load RSS feed.</div></li>`;
+      if (list.children.length > 1) {
+        list.style.justifyContent = "space-between";
       }
     }
 
-    setHeaderDate();
-    loadWeather();
-    loadRSS();
+    render();
   </script>
 </body>
 </html>
