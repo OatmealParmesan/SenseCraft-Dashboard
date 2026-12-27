@@ -12,7 +12,7 @@
     }
 
     body {
-      background: #e5e5e5; /* Only visible outside the 800x480 frame in a browser */
+      background: #e5e5e5;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -30,12 +30,13 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid #000; /* Helps preview edges; remove if desired */
+      border: 1px solid #000;
     }
 
     /* TOP BAR */
     .topbar {
       height: 40px;
+      flex-shrink: 0;
       padding: 0 18px;
       border-bottom: 2px solid #000;
       display: flex;
@@ -66,50 +67,59 @@
       font-weight: 600;
     }
 
-    /* MAIN MIDDLE AREA */
+    /* MAIN 2-COLUMN SPLIT (Weather Left, News Right) */
     .main {
       flex: 1;
+      min-height: 0;
       display: grid;
-      grid-template-columns: 275px 1fr;
+      grid-template-columns: 315px 1fr;
       overflow: hidden;
     }
 
-    /* LEFT: CURRENT WEATHER */
-    .weather-now {
-      padding: 16px 18px;
+    /* LEFT COLUMN: WEATHER ONLY */
+    .weather-col {
       border-right: 2px solid #000;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      min-height: 0;
+    }
+
+    /* Upper hero section: vertically centered */
+    .weather-hero {
+      flex: 1;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .temp-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 4px;
     }
 
     .temp-big {
-      font-size: 74px;
+      font-size: 84px;
       font-weight: 800;
-      line-height: 0.95;
-      letter-spacing: -2px;
+      line-height: 0.9;
+      letter-spacing: -2.5px;
     }
 
     .condition-text {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
+    /* Middle stats section: full-width divider & even padding */
     .weather-stats {
       border-top: 2px solid #000;
-      padding-top: 10px;
+      padding: 14px 20px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px 10px;
-      font-size: 14px;
+      gap: 12px 14px;
+      font-size: 15px;
       font-weight: 600;
     }
 
@@ -119,79 +129,21 @@
       letter-spacing: 0.5px;
       display: block;
       font-weight: 700;
+      margin-bottom: 2px;
     }
 
-    /* RIGHT: RSS FEED */
-    .rss-panel {
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .rss-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .rss-badge {
-      background: #000;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    .rss-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-    }
-
-    .rss-item {
-      padding: 7px 0;
-      border-top: 1px solid #000;
-    }
-
-    .rss-item:first-child {
-      border-top: none;
-      padding-top: 2px;
-    }
-
-    .rss-title {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .rss-meta {
-      font-size: 12px;
-      font-weight: 600;
-      margin-top: 3px;
-    }
-
-    /* BOTTOM: 7-DAY FORECAST */
+    /* BOTTOM OF LEFT COLUMN: 3-DAY FORECAST */
     .forecast {
-      height: 138px;
+      height: 154px;
+      flex-shrink: 0;
       border-top: 2px solid #000;
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .day-col {
       border-right: 1px solid #000;
-      padding: 8px 6px;
+      padding: 10px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -204,7 +156,7 @@
     }
 
     .day-name {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       text-transform: uppercase;
       width: 100%;
@@ -231,6 +183,66 @@
       font-size: 12px;
       font-weight: 700;
     }
+
+    /* RIGHT COLUMN: NEWS ONLY (FULL HEIGHT) */
+    .rss-panel {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .rss-header {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .rss-badge {
+      background: #000;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .rss-list {
+      list-style: none;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rss-item {
+      padding: 8px 0;
+      border-top: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .rss-item:first-child {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .rss-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .rss-meta {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
   </style>
 </head>
 <body>
@@ -245,10 +257,11 @@
       <div class="updated" id="updated-time">Updating...</div>
     </header>
 
-    <!-- MIDDLE: WEATHER + RSS -->
+    <!-- MAIN 2-COLUMN LAYOUT -->
     <main class="main">
-      <section class="weather-now">
-        <div>
+      <!-- LEFT: CURRENT WEATHER + STATS + 3-DAY FORECAST -->
+      <section class="weather-col">
+        <div class="weather-hero">
           <div class="temp-row">
             <div class="temp-big" id="current-temp">--°</div>
             <div id="current-icon"></div>
@@ -274,8 +287,11 @@
             <span id="sun-times">-- / --</span>
           </div>
         </div>
+
+        <div class="forecast" id="forecast-grid"></div>
       </section>
 
+      <!-- RIGHT: FULL-HEIGHT RSS FEED -->
       <section class="rss-panel">
         <div class="rss-header">
           <span class="rss-badge" id="rss-source">Ars Technica</span>
@@ -287,9 +303,6 @@
         </ul>
       </section>
     </main>
-
-    <!-- BOTTOM: 7-DAY FORECAST -->
-    <section class="forecast" id="forecast-grid"></section>
   </div>
 
   <script>
@@ -303,14 +316,13 @@
       timezone: "America/New_York",
       tempUnit: "fahrenheit", // "fahrenheit" or "celsius"
       windUnit: "mph",        // "mph" or "kmh"
+      forecastDays: 3,        // Number of forecast days in the bottom-left strip
+      startAtTomorrow: false, // Set to true if you want Mon/Tue/Wed instead of Today/Mon/Tue
 
-      // Change to any RSS feed URL you want
       rssTitle: "Ars Technica",
-      rssUrl: "https://feeds.arstechnica.com/arstechnica/index",
-      rssMaxItems: 4
+      rssUrl: "https://feeds.arstechnica.com/arstechnica/index"
     };
 
-    // High-contrast monochrome SVG weather icons
     function getWeatherInfo(code) {
       const icons = {
         clear: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`,
@@ -346,10 +358,11 @@
     }
 
     async function loadWeather() {
+      const daysToFetch = CONFIG.forecastDays + (CONFIG.startAtTomorrow ? 1 : 0);
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}` +
         `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m` +
         `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset` +
-        `&temperature_unit=${CONFIG.tempUnit}&wind_speed_unit=${CONFIG.windUnit}&timezone=${encodeURIComponent(CONFIG.timezone)}&forecast_days=7`;
+        `&temperature_unit=${CONFIG.tempUnit}&wind_speed_unit=${CONFIG.windUnit}&timezone=${encodeURIComponent(CONFIG.timezone)}&forecast_days=${daysToFetch}`;
 
       try {
         const res = await fetch(url);
@@ -360,7 +373,7 @@
         const curInfo = getWeatherInfo(cur.weather_code);
 
         document.getElementById("current-temp").textContent = `${Math.round(cur.temperature_2m)}°`;
-        document.getElementById("current-icon").innerHTML = curInfo.icon.replace(/44/g, "58");
+        document.getElementById("current-icon").innerHTML = curInfo.icon.replace(/44/g, "68");
         document.getElementById("current-cond").textContent = curInfo.label;
         document.getElementById("today-hl").textContent = `${Math.round(daily.temperature_2m_max[0])}° / ${Math.round(daily.temperature_2m_min[0])}°`;
         document.getElementById("feels-like").textContent = `${Math.round(cur.apparent_temperature)}°`;
@@ -371,8 +384,9 @@
         const grid = document.getElementById("forecast-grid");
         grid.innerHTML = "";
 
-        daily.time.forEach((dateStr, i) => {
-          const [y, m, d] = dateStr.split("-").map(Number);
+        const startIdx = CONFIG.startAtTomorrow ? 1 : 0;
+        for (let i = startIdx; i < startIdx + CONFIG.forecastDays; i++) {
+          const [y, m, d] = daily.time[i].split("-").map(Number);
           const dateObj = new Date(y, m - 1, d);
           const dayName = i === 0 ? "Today" : dateObj.toLocaleDateString([], { weekday: "short" });
           const info = getWeatherInfo(daily.weather_code[i]);
@@ -382,14 +396,14 @@
           col.className = "day-col" + (i === 0 ? " today" : "");
           col.innerHTML = `
             <div class="day-name">${dayName}</div>
-            <div>${info.icon.replace(/44/g, "34")}</div>
+            <div>${info.icon.replace(/44/g, "36")}</div>
             <div class="day-temps">
               ${Math.round(daily.temperature_2m_max[i])}°<span class="day-low">${Math.round(daily.temperature_2m_min[i])}°</span>
             </div>
             <div class="day-precip">${precip > 0 ? precip + "% precip" : "—"}</div>
           `;
           grid.appendChild(col);
-        });
+        }
       } catch (err) {
         document.getElementById("current-cond").textContent = "Weather error";
       }
@@ -405,7 +419,9 @@
         if (data.status !== "ok") throw new Error("Feed error");
 
         list.innerHTML = "";
-        data.items.slice(0, CONFIG.rssMaxItems).forEach(item => {
+        list.style.justifyContent = "flex-start";
+
+        for (const item of data.items) {
           const pub = new Date(item.pubDate.replace(" ", "T"));
           const meta = isNaN(pub)
             ? item.pubDate
@@ -427,7 +443,16 @@
           li.appendChild(titleDiv);
           li.appendChild(metaDiv);
           list.appendChild(li);
-        });
+
+          if (list.scrollHeight > list.clientHeight) {
+            list.removeChild(li);
+            break;
+          }
+        }
+
+        if (list.children.length > 1) {
+          list.style.justifyContent = "space-between";
+        }
       } catch (err) {
         list.innerHTML = `<li class="rss-item"><div class="rss-title">Could not load RSS feed.</div></li>`;
       }
