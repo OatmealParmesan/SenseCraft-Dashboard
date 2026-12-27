@@ -1,0 +1,68 @@
+name: Update Dashboard Data
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Runs every 30 minutes
+  workflow_dispatch:       # Lets you trigger it manually
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch weather and RSS
+        run: |
+          node -e '
+          const fs = require("fs");
+
+          const CONFIG = {
+            latitude: 41.0587,
+            longitude: -74.0218,
+            timezone: "America/New_York",
+            tempUnit: "fahrenheit",
+            windUnit: "mph",
+            rssUrl: "https://feeds.arstechnica.com/arstechnica/index"
+          };
+
+          async function run() {
+            const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=${CONFIG.tempUnit}&wind_speed_unit=${CONFIG.windUnit}&timezone=${encodeURIComponent(CONFIG.timezone)}&forecast_days=4`;
+            const weather = await (await fetch(wUrl)).json();
+
+            const rssXml = await (await fetch(CONFIG.rssUrl)).text();
+            const items = [];
+            const itemMatches = rssXml.match(/<item[\s\S]*?<\/item>/g) || [];
+            for (const block of itemMatches.slice(0, 12)) {
+              const getTag = (tag) => {
+                const m = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i"));
+                if (!m) return "";
+                return m[1]
+                  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+                  .replace(/&amp;/g, "&")
+                  .replace(/&lt;/g, "<")
+                  .replace(/&gt;/g, ">")
+                  .replace(/&quot;/g, "\"")
+                  .replace(/&#39;/g, "\x27")
+                  .replace(/&#8217;/g, "’")
+                  .replace(/&#8212;/g, "—")
+                  .trim();
+              };
+              items.push({ title: getTag("title"), pubDate: getTag("pubDate") });
+            }
+
+            const payload = { updatedAt: new Date().toISOString(), weather, rss: items };
+            fs.writeFileSync("data.js", "window.DASHBOARD_DATA = " + JSON.stringify(payload) + ";\n");
+          }
+          run().catch(err => { console.error(err); process.exit(1); });
+          '
+
+      - name: Commit data.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.js
+          git diff --staged --quiet || git commit -m "Update dashboard data"
+          git push
